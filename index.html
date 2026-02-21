@@ -1,0 +1,1736 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>WALLTER — WinGo</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+html,body{height:100%;font-family:'Nunito',sans-serif;background:#1a2150;color:#fff;}
+
+/* MAIN WRAPPER */
+.app{max-width:430px;margin:0 auto;min-height:100vh;background:#1e2660;display:flex;flex-direction:column;position:relative;overflow:hidden;}
+
+/* TOP NAV */
+.topbar{
+  background:linear-gradient(135deg,#2d3a8c,#1e2660);
+  padding:12px 16px;
+  display:flex;align-items:center;justify-content:space-between;
+  border-bottom:1px solid rgba(255,255,255,.08);
+  position:sticky;top:0;z-index:50;
+}
+.tb-back{background:none;border:none;color:#fff;font-size:1.3rem;cursor:pointer;padding:4px;}
+.tb-logo{
+  font-size:1.4rem;font-weight:900;letter-spacing:.5px;
+  background:linear-gradient(135deg,#fff,#a8c8ff);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+}
+.tb-logo span{color:#4fc3f7;-webkit-text-fill-color:#4fc3f7;}
+.tb-icons{display:flex;gap:12px;}
+.tb-icon{background:none;border:none;color:rgba(255,255,255,.7);font-size:1.2rem;cursor:pointer;}
+
+/* WALLET SECTION */
+.wallet-section{
+  background:linear-gradient(135deg,#253085,#1a2060);
+  margin:12px;border-radius:16px;padding:20px;
+  text-align:center;
+  box-shadow:0 4px 20px rgba(0,0,0,.3);
+}
+.wallet-amt{font-size:2rem;font-weight:900;color:#fff;letter-spacing:.5px;}
+.wallet-lbl{color:rgba(255,255,255,.6);font-size:.82rem;margin-top:3px;display:flex;align-items:center;justify-content:center;gap:6px;}
+.wallet-lbl span{font-size:1rem;}
+.wallet-btns{display:flex;gap:12px;margin-top:16px;}
+.w-btn{flex:1;padding:12px;border:none;border-radius:10px;font-family:'Nunito',sans-serif;font-size:1rem;font-weight:800;cursor:pointer;transition:.15s;}
+.w-btn:active{transform:scale(.96);}
+.w-btn.withdraw{background:linear-gradient(135deg,#ef5350,#c62828);color:#fff;}
+.w-btn.deposit{background:linear-gradient(135deg,#43a047,#1b5e20);color:#fff;}
+
+/* NOTICE BAR */
+.notice-bar{
+  background:rgba(255,255,255,.06);
+  border:1px solid rgba(255,255,255,.1);
+  margin:0 12px 12px;border-radius:12px;
+  padding:10px 14px;
+  display:flex;align-items:center;gap:10px;font-size:.8rem;color:rgba(255,255,255,.8);
+  line-height:1.4;
+}
+.notice-icon{font-size:1rem;flex-shrink:0;}
+.notice-detail{
+  margin-left:auto;flex-shrink:0;
+  background:linear-gradient(135deg,#29b6f6,#0288d1);
+  padding:5px 12px;border-radius:20px;font-size:.75rem;font-weight:700;cursor:pointer;white-space:nowrap;
+}
+
+/* MODE TABS */
+.mode-tabs{display:flex;gap:8px;padding:0 12px 12px;overflow-x:auto;}
+.mode-tabs::-webkit-scrollbar{display:none;}
+.m-tab{
+  flex-shrink:0;background:rgba(255,255,255,.08);border:2px solid rgba(255,255,255,.1);
+  border-radius:12px;padding:10px 14px;text-align:center;cursor:pointer;transition:.15s;
+  min-width:75px;
+}
+.m-tab.active{background:linear-gradient(135deg,#29b6f6,#0288d1);border-color:#29b6f6;box-shadow:0 4px 16px rgba(41,182,246,.4);}
+.m-tab-icon{font-size:1.2rem;margin-bottom:2px;}
+.m-tab-name{font-size:.72rem;font-weight:700;white-space:nowrap;}
+
+/* GAME PANEL */
+.game-panel{
+  background:linear-gradient(135deg,#253085,#1a2060);
+  margin:0 12px 12px;border-radius:16px;
+  overflow:hidden;
+  box-shadow:0 4px 24px rgba(0,0,0,.3);
+}
+
+/* GAME PANEL TOP */
+.gp-top{
+  display:flex;align-items:stretch;
+  border-bottom:1px solid rgba(255,255,255,.08);
+}
+.gp-howto{
+  padding:12px 16px;display:flex;align-items:center;gap:8px;
+  background:rgba(255,255,255,.04);cursor:pointer;
+  border-right:1px solid rgba(255,255,255,.08);
+}
+.gp-howto-icon{font-size:.9rem;}
+.gp-howto-txt{font-size:.8rem;font-weight:700;color:rgba(255,255,255,.8);}
+
+.gp-info{flex:1;padding:12px 16px;}
+.gp-mode-name{font-size:.75rem;font-weight:700;color:rgba(255,255,255,.6);margin-bottom:4px;}
+.gp-balls-strip{display:flex;gap:5px;flex-wrap:wrap;}
+
+/* TIMER SECTION */
+.gp-timer-section{padding:10px 16px 10px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid rgba(255,255,255,.06);}
+.timer-label-col{font-size:.75rem;color:rgba(255,255,255,.5);text-align:right;}
+.timer-digits{display:flex;align-items:center;gap:4px;margin-top:3px;}
+.td{
+  background:#0d1440;border-radius:6px;
+  width:32px;height:40px;
+  display:flex;align-items:center;justify-content:center;
+  font-size:1.4rem;font-weight:900;font-family:'Orbitron',monospace;
+  color:#fff;border:1px solid rgba(255,255,255,.1);
+  transition:.1s;
+}
+.td.flash{animation:tdFlash .15s ease;}
+@keyframes tdFlash{0%,100%{background:#0d1440}50%{background:#1a3a80}}
+.td-sep{font-size:1.3rem;font-weight:900;color:#fff;margin:0 1px;}
+.period-id-txt{font-size:.72rem;color:rgba(255,255,255,.45);margin-top:4px;font-family:monospace;}
+
+/* COLOR BUTTONS */
+.color-btns{display:flex;gap:0;margin:0;}
+.cb{
+  flex:1;padding:16px 10px;border:none;
+  font-family:'Nunito',sans-serif;font-size:1.05rem;font-weight:800;
+  cursor:pointer;transition:.15s;position:relative;
+  letter-spacing:.3px;
+}
+.cb:active{opacity:.8;transform:scale(.97);}
+.cb.green{background:linear-gradient(135deg,#43a047,#2e7d32);}
+.cb.violet{background:linear-gradient(135deg,#8e24aa,#6a1b9a);}
+.cb.red{background:linear-gradient(135deg,#e53935,#c62828);}
+.cb.sel::after{
+  content:'✓'; position:absolute; top:4px; right:6px;
+  font-size:.7rem; opacity:.8;
+}
+
+/* NUMBER BALLS GRID */
+.balls-grid{display:flex;flex-wrap:wrap;gap:8px;padding:14px;justify-content:center;}
+.ball{
+  width:52px;height:52px;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+  font-size:1.2rem;font-weight:900;cursor:pointer;
+  position:relative;transition:.15s;flex-shrink:0;
+  border:3px solid transparent;
+  box-shadow:0 3px 10px rgba(0,0,0,.3);
+}
+.ball:active{transform:scale(.93);}
+.ball.sel{border-color:#fff;transform:scale(1.08);box-shadow:0 0 16px rgba(255,255,255,.4);}
+.ball-inner{
+  width:100%;height:100%;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+  font-size:1.2rem;font-weight:900;color:#fff;
+  position:relative;overflow:hidden;
+}
+.ball-inner::after{
+  content:'';position:absolute;top:4px;left:8px;
+  width:14px;height:10px;border-radius:50%;
+  background:rgba(255,255,255,.3);transform:rotate(-30deg);
+}
+/* Number ball colors matching Tiranga */
+.b0 .ball-inner{background:linear-gradient(145deg,#f44336,#b71c1c);}
+.b1 .ball-inner{background:linear-gradient(145deg,#4caf50,#1b5e20);}
+.b2 .ball-inner{background:linear-gradient(145deg,f44336,#b71c1c);}  
+.b2 .ball-inner{background:linear-gradient(145deg,#f44336,#b71c1c);}
+.b3 .ball-inner{background:linear-gradient(145deg,#4caf50,#1b5e20);}
+.b4 .ball-inner{background:linear-gradient(145deg,#f44336,#b71c1c);}
+.b5 .ball-inner{background:linear-gradient(145deg,#9c27b0,#4a148c);border:2px solid #f44336;}
+.b6 .ball-inner{background:linear-gradient(145deg,#f44336,#b71c1c);}
+.b7 .ball-inner{background:linear-gradient(145deg,#4caf50,#1b5e20);}
+.b8 .ball-inner{background:linear-gradient(145deg,#f44336,#b71c1c);}
+.b9 .ball-inner{background:linear-gradient(145deg,#4caf50,#1b5e20);border:2px solid #9c27b0;}
+
+/* BET AMOUNT ROW */
+.bet-row{
+  background:rgba(0,0,0,.2);padding:12px 14px;
+  display:flex;align-items:center;gap:10px;flex-wrap:wrap;
+  border-top:1px solid rgba(255,255,255,.06);
+}
+.bet-x-btns{display:flex;gap:6px;}
+.bx{
+  padding:6px 12px;border-radius:20px;border:1.5px solid rgba(255,255,255,.2);
+  background:rgba(255,255,255,.06);color:rgba(255,255,255,.8);
+  font-family:'Nunito',sans-serif;font-size:.8rem;font-weight:700;cursor:pointer;transition:.15s;
+}
+.bx.active{background:linear-gradient(135deg,#ffd600,#ff8f00);border-color:#ffd600;color:#000;}
+.bet-amt-inp{
+  flex:1;min-width:80px;padding:8px 12px;
+  background:rgba(0,0,0,.3);border:1.5px solid rgba(255,255,255,.15);
+  border-radius:10px;color:#fff;font-family:'Nunito',sans-serif;font-size:.9rem;font-weight:700;
+  outline:none;text-align:center;
+}
+.bet-amt-inp:focus{border-color:#29b6f6;}
+.bet-place-btn{
+  width:100%;padding:14px;margin-top:10px;
+  background:linear-gradient(135deg,#ffd600,#ff8f00);
+  border:none;border-radius:12px;
+  color:#000;font-family:'Nunito',sans-serif;font-size:1.05rem;font-weight:900;
+  cursor:pointer;letter-spacing:.5px;transition:.15s;
+  box-shadow:0 4px 16px rgba(255,214,0,.35);
+}
+.bet-place-btn:hover{transform:translateY(-1px);box-shadow:0 6px 20px rgba(255,214,0,.5);}
+.bet-place-btn:active{transform:scale(.97);}
+.bet-place-btn:disabled{background:#444;color:#777;box-shadow:none;cursor:not-allowed;}
+
+/* POTENTIAL WIN */
+.pot-row{
+  display:flex;justify-content:space-between;align-items:center;
+  padding:10px 14px;background:rgba(0,0,0,.15);
+  border-top:1px solid rgba(255,255,255,.04);
+}
+.pot-lbl{font-size:.8rem;color:rgba(255,255,255,.5);}
+.pot-val{font-size:1rem;font-weight:800;color:#ffd600;font-family:monospace;}
+
+/* SELECTION TAG */
+.sel-tag{
+  padding:8px 14px;background:rgba(255,255,255,.06);
+  border-top:1px solid rgba(255,255,255,.06);
+  font-size:.8rem;color:rgba(255,255,255,.6);
+  display:flex;align-items:center;gap:8px;min-height:38px;
+}
+.sel-tag .sel-item{
+  background:rgba(255,255,255,.1);border-radius:20px;
+  padding:3px 10px;font-size:.78rem;font-weight:700;
+}
+
+/* HISTORY */
+.hist-section{margin:0 12px 12px;border-radius:16px;overflow:hidden;background:#1e2660;}
+.hist-tabs{display:flex;background:rgba(0,0,0,.2);}
+.ht{flex:1;padding:11px;text-align:center;font-size:.82rem;font-weight:700;cursor:pointer;color:rgba(255,255,255,.5);border-bottom:2px solid transparent;transition:.2s;}
+.ht.on{color:#29b6f6;border-bottom-color:#29b6f6;}
+.hist-head{
+  display:grid;grid-template-columns:1fr 60px 70px 80px;
+  padding:8px 14px;background:rgba(0,0,0,.2);
+  font-size:.72rem;font-weight:700;color:rgba(255,255,255,.4);letter-spacing:.5px;
+}
+.hist-row{
+  display:grid;grid-template-columns:1fr 60px 70px 80px;
+  padding:10px 14px;border-bottom:1px solid rgba(255,255,255,.04);
+  align-items:center;font-size:.8rem;
+}
+.hist-row:hover{background:rgba(255,255,255,.02);}
+.h-period{font-family:monospace;font-size:.72rem;color:rgba(255,255,255,.5);}
+.h-result-dot{
+  width:24px;height:24px;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+  font-size:.7rem;font-weight:900;color:#fff;margin:0 auto;
+}
+.h-bet{text-align:center;font-size:.75rem;font-weight:700;}
+.h-pnl{text-align:right;font-family:monospace;font-size:.8rem;font-weight:700;}
+.h-pnl.w{color:#69f0ae;}
+.h-pnl.l{color:#ff5252;}
+.no-hist{text-align:center;padding:24px;color:rgba(255,255,255,.3);font-size:.85rem;}
+
+/* MINI BALL (in history strip) */
+.mini-ball{
+  width:22px;height:22px;border-radius:50%;
+  display:inline-flex;align-items:center;justify-content:center;
+  font-size:.65rem;font-weight:900;color:#fff;flex-shrink:0;
+  box-shadow:0 2px 6px rgba(0,0,0,.3);
+}
+
+/* RESULT OVERLAY */
+.overlay{
+  position:fixed;inset:0;z-index:200;
+  background:rgba(10,15,50,.88);backdrop-filter:blur(10px);
+  display:flex;align-items:center;justify-content:center;padding:20px;
+  opacity:0;pointer-events:none;transition:.3s;
+}
+.overlay.show{opacity:1;pointer-events:all;}
+.ov-card{
+  background:linear-gradient(160deg,#253090,#161a50);
+  border:1px solid rgba(255,255,255,.12);
+  border-radius:24px;padding:32px 28px;width:100%;max-width:320px;text-align:center;
+  animation:ovIn .4s cubic-bezier(.34,1.56,.64,1);
+  box-shadow:0 20px 60px rgba(0,0,0,.6);
+}
+@keyframes ovIn{0%{transform:scale(.5) translateY(40px);opacity:0}100%{transform:scale(1) translateY(0);opacity:1}}
+.ov-ball{width:90px;height:90px;border-radius:50%;margin:0 auto 16px;display:flex;align-items:center;justify-content:center;font-size:2rem;font-weight:900;color:#fff;box-shadow:0 0 40px rgba(0,0,0,.4);}
+.ov-result-lbl{font-size:.8rem;color:rgba(255,255,255,.5);letter-spacing:2px;text-transform:uppercase;margin-bottom:4px;}
+.ov-result-name{font-size:1.6rem;font-weight:900;margin-bottom:14px;}
+.ov-win-tag{font-size:2.2rem;font-weight:900;margin-bottom:6px;}
+.ov-win-tag.win{color:#ffd600;}
+.ov-win-tag.lose{color:#ff5252;}
+.ov-win-tag.nobet{color:rgba(255,255,255,.4);}
+.ov-amt{font-size:1.1rem;font-weight:700;margin-bottom:18px;font-family:monospace;}
+.ov-amt.win{color:#69f0ae;}
+.ov-amt.lose{color:#ff5252;}
+.ov-close{
+  width:100%;padding:13px;border:none;border-radius:12px;
+  background:linear-gradient(135deg,#29b6f6,#0288d1);
+  color:#fff;font-family:'Nunito',sans-serif;font-size:.95rem;font-weight:800;cursor:pointer;
+}
+
+/* AUTH */
+#auth-screen{
+  min-height:100vh;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;
+  background:linear-gradient(160deg,#1a2150,#0d1440);
+  padding:24px;position:relative;z-index:1;
+}
+.auth-logo{text-align:center;margin-bottom:32px;}
+.auth-logo-circle{
+  width:80px;height:80px;border-radius:50%;margin:0 auto 14px;
+  background:conic-gradient(#43a047 0 33%, #8e24aa 33% 55%, #e53935 55% 100%);
+  display:flex;align-items:center;justify-content:center;position:relative;
+  box-shadow:0 0 40px rgba(41,182,246,.3);
+  animation:rotateSpin 6s linear infinite;
+}
+@keyframes rotateSpin{to{transform:rotate(360deg);}}
+.auth-logo-circle::after{content:'';position:absolute;width:54px;height:54px;border-radius:50%;background:#0d1440;}
+.auth-logo-circle span{position:relative;z-index:1;font-size:1.4rem;}
+.auth-logo-title{font-size:1.8rem;font-weight:900;letter-spacing:1px;
+  background:linear-gradient(135deg,#29b6f6,#fff);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+.auth-box{background:rgba(37,48,133,.5);border:1px solid rgba(255,255,255,.1);border-radius:20px;padding:28px;width:100%;max-width:360px;backdrop-filter:blur(10px);}
+.auth-tabs{display:flex;background:rgba(0,0,0,.3);border-radius:10px;padding:4px;margin-bottom:22px;}
+.auth-tab{flex:1;padding:10px;border:none;background:transparent;color:rgba(255,255,255,.5);font-family:'Nunito',sans-serif;font-size:.9rem;font-weight:700;border-radius:8px;cursor:pointer;transition:.2s;}
+.auth-tab.on{background:linear-gradient(135deg,#29b6f6,#0288d1);color:#fff;}
+.auth-fg{margin-bottom:14px;}
+.auth-fg label{display:block;font-size:.75rem;font-weight:700;color:rgba(255,255,255,.5);letter-spacing:1px;text-transform:uppercase;margin-bottom:7px;}
+.auth-fg input{width:100%;padding:12px 14px;background:rgba(0,0,0,.3);border:1px solid rgba(255,255,255,.12);border-radius:10px;color:#fff;font-family:'Nunito',sans-serif;font-size:.9rem;outline:none;transition:.2s;}
+.auth-fg input:focus{border-color:#29b6f6;}
+.auth-fg input::placeholder{color:rgba(255,255,255,.3);}
+.auth-submit{width:100%;padding:14px;background:linear-gradient(135deg,#29b6f6,#0288d1);border:none;border-radius:10px;color:#fff;font-family:'Nunito',sans-serif;font-size:1rem;font-weight:800;cursor:pointer;box-shadow:0 6px 20px rgba(41,182,246,.3);transition:.2s;letter-spacing:.5px;}
+.auth-submit:hover{transform:translateY(-2px);}
+.auth-err{color:#ff5252;font-size:.82rem;text-align:center;min-height:18px;margin-top:10px;}
+.auth-note{color:rgba(255,255,255,.35);font-size:.75rem;text-align:center;margin-top:12px;line-height:1.6;}
+.auth-note b{color:#29b6f6;cursor:pointer;}
+
+/* TOAST */
+.toast{position:fixed;bottom:80px;left:50%;transform:translateX(-50%);padding:11px 22px;border-radius:10px;font-size:.85rem;font-weight:700;z-index:999;opacity:0;transition:.3s;white-space:nowrap;pointer-events:none;}
+.toast.show{opacity:1;}
+.toast.win{background:#1b5e20;border:1px solid #43a047;color:#a5d6a7;}
+.toast.lose{background:#b71c1c;border:1px solid #ef5350;color:#ffcdd2;}
+.toast.info{background:#0d47a1;border:1px solid #29b6f6;color:#b3e5fc;}
+
+/* SCROLLBAR */
+::-webkit-scrollbar{width:0;}
+
+/* PARTICLES */
+.conf{position:fixed;pointer-events:none;z-index:300;border-radius:2px;animation:confFall 1.5s ease-out forwards;}
+@keyframes confFall{0%{transform:translateY(-20px) rotate(0);opacity:1;}100%{transform:translateY(300px) rotate(720deg);opacity:0;}}
+
+@media(max-width:400px){
+  .ball{width:46px;height:46px;}
+  .balls-grid{gap:6px;padding:10px;}
+  .td{width:28px;height:36px;font-size:1.2rem;}
+}
+
+/* ====== BOTTOM NAV ====== */
+.bottom-nav{
+  position:fixed;bottom:0;left:50%;transform:translateX(-50%);
+  width:100%;max-width:430px;
+  display:flex;background:linear-gradient(180deg,#1a2150,#0d1440);
+  border-top:1px solid rgba(255,255,255,.08);
+  z-index:200;padding-bottom:env(safe-area-inset-bottom,0);
+}
+.bn-item{
+  flex:1;padding:10px 4px 8px;text-align:center;cursor:pointer;
+  transition:.2s;position:relative;
+}
+.bn-item.active .bn-icon{transform:scale(1.1);}
+.bn-item.active .bn-lbl{color:#29b6f6;}
+.bn-icon{font-size:1.3rem;display:block;transition:.2s;}
+.bn-lbl{font-size:.65rem;font-weight:700;color:rgba(255,255,255,.4);margin-top:2px;letter-spacing:.3px;}
+.bn-item.active::before{
+  content:'';position:absolute;top:0;left:20%;right:20%;height:2px;
+  background:linear-gradient(90deg,#29b6f6,#0288d1);border-radius:0 0 3px 3px;
+}
+
+/* ====== PAGE (Profile/Wallet) ====== */
+.page{
+  max-width:430px;margin:0 auto;min-height:100vh;
+  background:#1e2660;flex-direction:column;
+  position:relative;
+}
+.page-topbar{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:14px 16px;
+  background:linear-gradient(135deg,#2d3a8c,#1e2660);
+  border-bottom:1px solid rgba(255,255,255,.08);
+  position:sticky;top:0;z-index:50;
+}
+.page-back{background:none;border:none;color:#fff;font-size:1.6rem;cursor:pointer;width:32px;}
+.page-title{font-size:1rem;font-weight:800;letter-spacing:.5px;}
+.page-scroll{flex:1;overflow-y:auto;padding-bottom:80px;}
+
+/* ====== PROFILE ====== */
+.prof-hero{
+  background:linear-gradient(160deg,#253085,#1a2060);
+  padding:30px 20px 24px;text-align:center;
+  border-bottom:1px solid rgba(255,255,255,.06);
+}
+.prof-avatar{
+  width:80px;height:80px;border-radius:50%;
+  background:linear-gradient(135deg,#29b6f6,#0288d1);
+  display:flex;align-items:center;justify-content:center;
+  font-size:2rem;font-weight:900;margin:0 auto 12px;
+  box-shadow:0 0 30px rgba(41,182,246,.4);
+  border:3px solid rgba(255,255,255,.2);
+}
+.prof-name{font-size:1.3rem;font-weight:900;margin-bottom:4px;}
+.prof-mobile{color:rgba(255,255,255,.5);font-size:.85rem;font-family:monospace;margin-bottom:10px;}
+.prof-badge{
+  display:inline-block;background:rgba(67,160,71,.15);
+  border:1px solid rgba(67,160,71,.4);border-radius:20px;
+  padding:4px 14px;font-size:.75rem;font-weight:700;color:#69f0ae;
+}
+.prof-bal-row{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;padding:16px;}
+.pbal-card{
+  background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);
+  border-radius:12px;padding:14px;text-align:center;
+}
+.pbal-icon{font-size:1.3rem;margin-bottom:6px;}
+.pbal-val{font-size:1rem;font-weight:800;font-family:monospace;color:#ffd600;}
+.pbal-lbl{font-size:.65rem;color:rgba(255,255,255,.4);text-transform:uppercase;letter-spacing:.5px;margin-top:3px;}
+.prof-total-card{
+  background:linear-gradient(135deg,rgba(41,182,246,.1),rgba(2,136,209,.1));
+  border:1px solid rgba(41,182,246,.2);
+  border-radius:14px;margin:0 16px 16px;padding:18px;
+  display:flex;align-items:center;justify-content:space-between;
+}
+.ptc-lbl{font-size:.75rem;color:rgba(255,255,255,.5);text-transform:uppercase;letter-spacing:1px;margin-bottom:4px;}
+.ptc-val{font-size:1.6rem;font-weight:900;color:#ffd600;font-family:monospace;}
+.ptc-right{display:flex;flex-direction:column;gap:8px;}
+.ptc-btn{padding:9px 20px;border:none;border-radius:8px;font-family:'Nunito',sans-serif;font-size:.82rem;font-weight:800;cursor:pointer;transition:.15s;letter-spacing:.3px;}
+.ptc-btn:active{transform:scale(.96);}
+.ptc-btn.pdep{background:linear-gradient(135deg,#43a047,#1b5e20);color:#fff;}
+.ptc-btn.pwd{background:linear-gradient(135deg,#ef5350,#c62828);color:#fff;}
+.prof-section-title{
+  font-size:.75rem;font-weight:800;color:rgba(255,255,255,.4);
+  text-transform:uppercase;letter-spacing:1.5px;
+  padding:14px 16px 8px;
+}
+.prof-stats-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;padding:0 16px 16px;}
+.pst-card{
+  background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.06);
+  border-radius:10px;padding:12px 6px;text-align:center;
+}
+.pst-val{font-size:1.1rem;font-weight:900;font-family:monospace;}
+.pst-lbl{font-size:.6rem;color:rgba(255,255,255,.4);text-transform:uppercase;letter-spacing:.5px;margin-top:4px;}
+.prof-tx-card{
+  margin:0 16px 16px;
+  background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.06);
+  border-radius:14px;overflow:hidden;
+}
+.prof-menu{margin:0 16px;}
+.pm-item{
+  display:flex;align-items:center;gap:14px;
+  background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.06);
+  border-radius:12px;padding:15px 16px;margin-bottom:8px;cursor:pointer;transition:.15s;
+}
+.pm-item:hover{background:rgba(255,255,255,.06);}
+.pm-icon{font-size:1.2rem;}
+.pm-txt{flex:1;font-size:.9rem;font-weight:600;}
+.pm-arr{color:rgba(255,255,255,.3);font-size:1.1rem;}
+
+/* ====== WALLET PAGE ====== */
+.wal-hero{
+  background:linear-gradient(160deg,#253085,#1a2060);
+  padding:28px 20px;text-align:center;
+  border-bottom:1px solid rgba(255,255,255,.06);
+}
+.wh-lbl{font-size:.75rem;color:rgba(255,255,255,.5);letter-spacing:2px;text-transform:uppercase;margin-bottom:6px;}
+.wh-val{font-size:2.8rem;font-weight:900;color:#ffd600;font-family:monospace;letter-spacing:.5px;}
+.wh-sub{font-size:.78rem;color:rgba(255,255,255,.35);margin-top:6px;}
+.wal-3cards{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;padding:16px;}
+.w3c{
+  background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);
+  border-radius:14px;padding:14px;text-align:center;
+}
+.w3dep{border-color:rgba(41,182,246,.2);background:rgba(41,182,246,.05);}
+.w3win{border-color:rgba(67,160,71,.2);background:rgba(67,160,71,.05);}
+.w3bon{border-color:rgba(255,214,0,.2);background:rgba(255,214,0,.05);}
+.w3c-top{display:flex;align-items:center;justify-content:center;gap:5px;font-size:.75rem;font-weight:700;color:rgba(255,255,255,.5);margin-bottom:8px;}
+.w3c-val{font-size:1rem;font-weight:900;font-family:monospace;color:#fff;margin-bottom:10px;}
+.w3c-btn{padding:6px 10px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12);border-radius:6px;color:#fff;font-family:'Nunito',sans-serif;font-size:.72rem;font-weight:700;cursor:pointer;width:100%;transition:.15s;}
+.w3c-btn:hover{background:rgba(255,255,255,.14);}
+.wal-action-row{display:flex;gap:12px;padding:0 16px 16px;}
+.war-btn{
+  flex:1;padding:14px;border:none;border-radius:12px;
+  font-family:'Nunito',sans-serif;font-size:.95rem;font-weight:800;cursor:pointer;transition:.15s;
+}
+.war-btn:active{transform:scale(.97);}
+.war-btn.dep{background:linear-gradient(135deg,#43a047,#1b5e20);color:#fff;box-shadow:0 4px 16px rgba(67,160,71,.3);}
+.war-btn.wd{background:linear-gradient(135deg,#ef5350,#c62828);color:#fff;box-shadow:0 4px 16px rgba(239,83,80,.3);}
+.wal-sec-title{font-size:.75rem;font-weight:800;color:rgba(255,255,255,.4);text-transform:uppercase;letter-spacing:1.5px;padding:8px 16px;}
+.quick-dep-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:0 16px 16px;}
+.qd-btn{
+  padding:12px 6px;background:rgba(255,255,255,.04);
+  border:1px solid rgba(255,255,255,.1);border-radius:10px;
+  color:#fff;font-family:'Nunito',sans-serif;font-size:.85rem;font-weight:700;
+  cursor:pointer;transition:.15s;
+}
+.qd-btn:hover{background:rgba(41,182,246,.15);border-color:rgba(41,182,246,.4);}
+.qd-btn:active{transform:scale(.95);}
+.wal-tx-wrap{margin:0 16px;}
+
+/* TX ROW shared */
+.tx-row-item{
+  display:flex;align-items:center;gap:12px;
+  padding:12px 14px;border-bottom:1px solid rgba(255,255,255,.04);
+}
+.tx-row-item:last-child{border:none;}
+.tri-ico{
+  width:36px;height:36px;border-radius:10px;
+  display:flex;align-items:center;justify-content:center;font-size:1.1rem;flex-shrink:0;
+}
+.tri-ico.pos{background:rgba(67,160,71,.15);}
+.tri-ico.neg{background:rgba(239,83,80,.15);}
+.tri-info{flex:1;}
+.tri-desc{font-size:.85rem;font-weight:600;}
+.tri-date{font-size:.7rem;color:rgba(255,255,255,.35);margin-top:2px;}
+.tri-amt{font-family:monospace;font-size:.9rem;font-weight:800;}
+.tri-amt.pos{color:#69f0ae;}
+.tri-amt.neg{color:#ff5252;}
+
+/* ====== MODALS (bottom sheet style) ====== */
+.modal-bg{
+  display:none;position:fixed;inset:0;z-index:300;
+  background:rgba(5,8,30,.8);backdrop-filter:blur(8px);
+  align-items:flex-end;justify-content:center;
+}
+.modal-bg.open{display:flex;}
+.modal-sheet{
+  background:linear-gradient(180deg,#1e2a70,#131940);
+  border:1px solid rgba(255,255,255,.1);
+  border-radius:24px 24px 0 0;
+  padding:10px 20px 30px;
+  width:100%;max-width:430px;
+  max-height:90vh;overflow-y:auto;
+  animation:sheetUp .3s cubic-bezier(.34,1.2,.64,1);
+}
+@keyframes sheetUp{0%{transform:translateY(100%)}100%{transform:translateY(0)}}
+.ms-handle{width:40px;height:4px;background:rgba(255,255,255,.15);border-radius:2px;margin:0 auto 18px;}
+.ms-title{font-size:1.1rem;font-weight:900;margin-bottom:14px;letter-spacing:.3px;}
+.ms-bal-row{font-size:.82rem;color:rgba(255,255,255,.5);margin-bottom:16px;padding:10px 14px;background:rgba(255,255,255,.03);border-radius:10px;}
+.ms-label{font-size:.72rem;font-weight:800;color:rgba(255,255,255,.4);text-transform:uppercase;letter-spacing:1px;margin-bottom:8px;margin-top:14px;}
+.ms-quick-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:4px;}
+.mqb{
+  padding:10px 6px;background:rgba(255,255,255,.05);
+  border:1px solid rgba(255,255,255,.1);border-radius:8px;
+  color:#fff;font-family:'Nunito',sans-serif;font-size:.82rem;font-weight:700;cursor:pointer;transition:.15s;
+}
+.mqb:hover{background:rgba(41,182,246,.15);border-color:rgba(41,182,246,.4);}
+.mqb.on{background:rgba(41,182,246,.2);border-color:#29b6f6;color:#29b6f6;}
+.ms-inp-row{display:flex;align-items:center;gap:0;background:rgba(0,0,0,.3);border:1px solid rgba(255,255,255,.1);border-radius:10px;overflow:hidden;}
+.ms-rupee{padding:0 12px;color:rgba(255,255,255,.4);font-weight:700;font-size:1rem;background:rgba(255,255,255,.04);height:100%;display:flex;align-items:center;}
+.ms-inp{flex:1;padding:13px 12px;background:transparent;border:none;color:#fff;font-family:'Nunito',sans-serif;font-size:.95rem;font-weight:700;outline:none;}
+.ms-inp::placeholder{color:rgba(255,255,255,.25);}
+.ms-inp-full{
+  width:100%;padding:12px 14px;margin-bottom:4px;
+  background:rgba(0,0,0,.3);border:1px solid rgba(255,255,255,.1);
+  border-radius:10px;color:#fff;font-family:'Nunito',sans-serif;font-size:.88rem;outline:none;
+}
+.ms-inp-full::placeholder{color:rgba(255,255,255,.25);}
+.ms-inp-full:focus{border-color:#29b6f6;}
+.ms-methods{display:flex;gap:8px;margin-bottom:4px;}
+.ms-mth{
+  flex:1;padding:10px 6px;text-align:center;
+  background:rgba(255,255,255,.04);border:1.5px solid rgba(255,255,255,.1);
+  border-radius:10px;font-size:.78rem;font-weight:700;cursor:pointer;transition:.2s;
+  display:flex;align-items:center;justify-content:center;gap:5px;
+}
+.ms-mth.on{background:rgba(41,182,246,.15);border-color:#29b6f6;color:#29b6f6;}
+.ms-select{
+  width:100%;padding:12px 14px;background:rgba(0,0,0,.3);
+  border:1px solid rgba(255,255,255,.1);border-radius:10px;
+  color:#fff;font-family:'Nunito',sans-serif;font-size:.88rem;outline:none;
+}
+.ms-note{
+  background:rgba(255,214,0,.06);border:1px solid rgba(255,214,0,.15);
+  border-radius:8px;padding:10px 12px;font-size:.77rem;color:rgba(255,255,255,.6);
+  margin-top:12px;line-height:1.5;
+}
+.ms-preview{
+  display:flex;justify-content:space-between;align-items:center;
+  background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);
+  border-radius:10px;padding:14px 16px;margin-top:16px;font-size:.85rem;
+}
+.wd-prev{background:rgba(67,160,71,.06);border-color:rgba(67,160,71,.15);}
+.ms-main-btn{
+  width:100%;padding:15px;border:none;border-radius:12px;
+  font-family:'Nunito',sans-serif;font-size:1rem;font-weight:900;
+  cursor:pointer;letter-spacing:.5px;margin-top:14px;transition:.15s;
+}
+.ms-main-btn:active{transform:scale(.97);}
+.dep-btn{background:linear-gradient(135deg,#43a047,#1b5e20);color:#fff;box-shadow:0 6px 20px rgba(67,160,71,.3);}
+.wd-btn{background:linear-gradient(135deg,#ef5350,#c62828);color:#fff;box-shadow:0 6px 20px rgba(239,83,80,.3);}
+.ms-cancel{
+  width:100%;padding:12px;border:none;background:transparent;
+  color:rgba(255,255,255,.3);font-family:'Nunito',sans-serif;font-size:.85rem;
+  cursor:pointer;margin-top:6px;
+}
+.ms-cancel:hover{color:rgba(255,255,255,.6);}
+
+</style>
+</head>
+<body>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<!-- RESULT OVERLAY -->
+<div class="overlay" id="overlay">
+  <div class="ov-card">
+    <div class="ov-ball" id="ovBall"></div>
+    <div class="ov-result-lbl">Result</div>
+    <div class="ov-result-name" id="ovName"></div>
+    <div class="ov-win-tag" id="ovTag"></div>
+    <div class="ov-amt" id="ovAmt"></div>
+    <button class="ov-close" onclick="closeOverlay()">Next Round →</button>
+  </div>
+</div>
+
+<!-- AUTH SCREEN -->
+<div id="auth-screen">
+  <div class="auth-logo">
+    <div class="auth-logo-circle"><span>💰</span></div>
+    <div class="auth-logo-title">WALLTER</div>
+    <div style="color:rgba(255,255,255,.4);font-size:.8rem;letter-spacing:2px;margin-top:4px;">WALLTER · PREDICT · WIN</div>
+  </div>
+  <div class="auth-box">
+    <div class="auth-tabs">
+      <button class="auth-tab on" id="atl" onclick="atab('l')">Login</button>
+      <button class="auth-tab" id="atr" onclick="atab('r')">Register</button>
+    </div>
+    <div id="afl">
+      <div class="auth-fg"><label>Mobile / Email</label><input type="text" id="lU" placeholder="Enter mobile or email"></div>
+      <div class="auth-fg"><label>Password</label><input type="password" id="lP" placeholder="Password"></div>
+      <button class="auth-submit" onclick="doLogin()">LOGIN</button>
+      <div class="auth-err" id="lE"></div>
+      <p class="auth-note">New user? <b onclick="atab('r')">Register free</b> &nbsp;|&nbsp; <b onclick="demoLogin()">Demo Login ⚡</b></p>
+    </div>
+    <div id="afr" style="display:none">
+      <div class="auth-fg"><label>Full Name</label><input type="text" id="rN" placeholder="Your name"></div>
+      <div class="auth-fg"><label>Mobile Number</label><input type="tel" id="rM" placeholder="10-digit mobile"></div>
+      <div class="auth-fg"><label>Password</label><input type="password" id="rP" placeholder="Min 6 chars"></div>
+      <div class="auth-fg"><label>Age (18+)</label><input type="number" id="rA" placeholder="Your age"></div>
+      <button class="auth-submit" onclick="doRegister()">CREATE ACCOUNT</button>
+      <div class="auth-err" id="rE"></div>
+      <p class="auth-note">18+ only. T&C apply.</p>
+    </div>
+  </div>
+</div>
+
+<!-- MAIN APP -->
+<div class="app" id="main-app" style="display:none">
+
+  <!-- TOP NAV -->
+  <div class="topbar">
+    <button class="tb-back" onclick="doLogout()">‹</button>
+    <div class="tb-logo"><span>W</span>ALLTER</div>
+    <div class="tb-icons">
+      <button class="tb-icon" onclick="openWallet()">👛</button>
+      <button class="tb-icon">⏱</button>
+    </div>
+  </div>
+
+  <!-- WALLET -->
+  <div class="wallet-section">
+    <div class="wallet-amt" id="walAmt">₹0.00</div>
+    <div class="wallet-lbl"><span>👜</span> WALLET</div>
+    <div class="wallet-btns">
+      <button class="w-btn withdraw" onclick="doWithdraw()">Withdraw</button>
+      <button class="w-btn deposit" onclick="addFunds()">Deposit</button>
+    </div>
+  </div>
+
+  <!-- NOTICE -->
+  <div class="notice-bar">
+    <span class="notice-icon">🔊</span>
+    <span>Please be sure to always use our official website for playing the games with the fol...</span>
+    <span class="notice-detail">Detail</span>
+  </div>
+
+  <!-- MODE TABS -->
+  <div class="mode-tabs">
+    <div class="m-tab active" onclick="setMode('30sec',this)">
+      <div class="m-tab-icon">⏱</div>
+      <div class="m-tab-name">WinGo<br>30sec</div>
+    </div>
+    <div class="m-tab" onclick="setMode('1min',this)">
+      <div class="m-tab-icon">⏱</div>
+      <div class="m-tab-name">WinGo 1<br>Min</div>
+    </div>
+    <div class="m-tab" onclick="setMode('3min',this)">
+      <div class="m-tab-icon">⏱</div>
+      <div class="m-tab-name">WinGo 3<br>Min</div>
+    </div>
+    <div class="m-tab" onclick="setMode('5min',this)">
+      <div class="m-tab-icon">⏱</div>
+      <div class="m-tab-name">WinGo 5<br>Min</div>
+    </div>
+  </div>
+
+  <!-- GAME PANEL -->
+  <div class="game-panel">
+    <!-- Top row: How to play + Recent balls -->
+    <div class="gp-top">
+      <div class="gp-howto">
+        <span class="gp-howto-icon">📖</span>
+        <span class="gp-howto-txt">How to play</span>
+      </div>
+      <div class="gp-info">
+        <div class="gp-mode-name" id="gpModeName">WinGo 30sec</div>
+        <div class="gp-balls-strip" id="gpStrip"></div>
+      </div>
+    </div>
+
+    <!-- Timer + Period -->
+    <div class="gp-timer-section">
+      <div>
+        <div style="font-size:.72rem;color:rgba(255,255,255,.5);">Time remaining</div>
+        <div class="timer-digits">
+          <div class="td" id="t1">0</div>
+          <div class="td" id="t2">0</div>
+          <div class="td-sep">:</div>
+          <div class="td" id="t3">0</div>
+          <div class="td" id="t4">0</div>
+        </div>
+      </div>
+      <div style="text-align:right">
+        <div style="font-size:.72rem;color:rgba(255,255,255,.5);margin-bottom:4px;">Period ID</div>
+        <div class="period-id-txt" id="periodIdTxt">20260221100000000</div>
+      </div>
+    </div>
+
+    <!-- COLOR BUTTONS -->
+    <div class="color-btns">
+      <button class="cb green" id="cbG" onclick="pickColor('Green')">Green</button>
+      <button class="cb violet" id="cbV" onclick="pickColor('Violet')">Violet</button>
+      <button class="cb red" id="cbR" onclick="pickColor('Red')">Red</button>
+    </div>
+
+    <!-- NUMBER BALLS -->
+    <div class="balls-grid" id="ballsGrid"></div>
+
+    <!-- SELECTION TAG -->
+    <div class="sel-tag" id="selTag">
+      <span style="color:rgba(255,255,255,.4)">Select colour or number to place bet</span>
+    </div>
+
+    <!-- BET AMOUNT -->
+    <div class="bet-row">
+      <div class="bet-x-btns">
+        <button class="bx active" onclick="multBet(1,this)">×1</button>
+        <button class="bx" onclick="multBet(5,this)">×5</button>
+        <button class="bx" onclick="multBet(10,this)">×10</button>
+        <button class="bx" onclick="multBet(20,this)">×20</button>
+      </div>
+      <input class="bet-amt-inp" type="number" id="betAmt" value="10" min="10" oninput="updPot()">
+    </div>
+
+    <!-- POT WIN -->
+    <div class="pot-row">
+      <span class="pot-lbl">Potential Win</span>
+      <span class="pot-val" id="potWin">₹20.00</span>
+    </div>
+
+    <!-- PLACE BET -->
+    <div style="padding:0 14px 14px;">
+      <button class="bet-place-btn" id="placeBtn" onclick="placeBet()">Place Bet</button>
+    </div>
+  </div>
+
+  <!-- HISTORY -->
+  <div class="hist-section">
+    <div class="hist-tabs">
+      <div class="ht on" onclick="histTab('game',this)">Game History</div>
+      <div class="ht" onclick="histTab('my',this)">My History</div>
+    </div>
+    <div id="histContent"></div>
+  </div>
+
+  <div style="height:80px"></div>
+
+  <!-- BOTTOM NAV -->
+  <div class="bottom-nav">
+    <div class="bn-item active" id="bn-home" onclick="navGo('home')">
+      <div class="bn-icon">🏠</div><div class="bn-lbl">Home</div>
+    </div>
+    <div class="bn-item" id="bn-wallet" onclick="navGo('wallet')">
+      <div class="bn-icon">💰</div><div class="bn-lbl">Wallet</div>
+    </div>
+    <div class="bn-item" id="bn-profile" onclick="navGo('profile')">
+      <div class="bn-icon">👤</div><div class="bn-lbl">Profile</div>
+    </div>
+  </div>
+</div>
+
+<!-- ====== PROFILE PAGE ====== -->
+<div class="page" id="profile-page" style="display:none">
+  <div class="page-topbar">
+    <button class="page-back" onclick="navGo('home')">‹</button>
+    <div class="page-title">My Profile</div>
+    <div style="width:32px"></div>
+  </div>
+  <div class="page-scroll">
+    <div class="prof-hero">
+      <div class="prof-avatar" id="profAvatar">D</div>
+      <div class="prof-name" id="profName">Demo Player</div>
+      <div class="prof-mobile" id="profMobile">demo@wallter</div>
+      <div class="prof-badge">✅ Verified Member</div>
+    </div>
+    <div class="prof-bal-row">
+      <div class="pbal-card"><div class="pbal-icon">💵</div><div class="pbal-val" id="pBalDep">₹0</div><div class="pbal-lbl">Deposit</div></div>
+      <div class="pbal-card"><div class="pbal-icon">🏆</div><div class="pbal-val" id="pBalWin">₹0</div><div class="pbal-lbl">Winnings</div></div>
+      <div class="pbal-card"><div class="pbal-icon">🎁</div><div class="pbal-val" id="pBalBon">₹0</div><div class="pbal-lbl">Bonus</div></div>
+    </div>
+    <div class="prof-total-card">
+      <div class="ptc-left">
+        <div class="ptc-lbl">Total Balance</div>
+        <div class="ptc-val" id="pTotalBal">₹0.00</div>
+      </div>
+      <div class="ptc-right">
+        <button class="ptc-btn pdep" onclick="openDepModal()">+ Deposit</button>
+        <button class="ptc-btn pwd" onclick="openWdModal()">↑ Withdraw</button>
+      </div>
+    </div>
+    <div class="prof-section-title">📊 My Stats</div>
+    <div class="prof-stats-grid">
+      <div class="pst-card"><div class="pst-val" id="pTotalBets">0</div><div class="pst-lbl">Total Bets</div></div>
+      <div class="pst-card"><div class="pst-val" style="color:#69f0ae" id="pTotalWins">0</div><div class="pst-lbl">Wins</div></div>
+      <div class="pst-card"><div class="pst-val" style="color:#ff5252" id="pTotalLoss">0</div><div class="pst-lbl">Losses</div></div>
+      <div class="pst-card"><div class="pst-val" style="color:#ffd600" id="pWinRate">0%</div><div class="pst-lbl">Win Rate</div></div>
+    </div>
+    <div class="prof-section-title">📋 Transaction History</div>
+    <div class="prof-tx-card" id="profTxList"></div>
+    <div class="prof-section-title">⚙️ Account</div>
+    <div class="prof-menu">
+      <div class="pm-item" onclick="openDepModal()"><span class="pm-icon">💳</span><span class="pm-txt">Deposit Money</span><span class="pm-arr">›</span></div>
+      <div class="pm-item" onclick="openWdModal()"><span class="pm-icon">🏦</span><span class="pm-txt">Withdraw Winnings</span><span class="pm-arr">›</span></div>
+      <div class="pm-item" onclick="openBindModal()"><span class="pm-icon">📱</span><span class="pm-txt">Bind Bank / UPI</span><span class="pm-arr">›</span></div>
+      <div class="pm-item" onclick="navGo('wallet')"><span class="pm-icon">💰</span><span class="pm-txt">Wallet Details</span><span class="pm-arr">›</span></div>
+      <div class="pm-item" style="border-color:rgba(239,83,80,.2)" onclick="doLogout()"><span class="pm-icon">🚪</span><span class="pm-txt" style="color:#ff5252">Logout</span><span class="pm-arr" style="color:#ff5252">›</span></div>
+    </div>
+    <div style="height:30px"></div>
+  </div>
+  <div class="bottom-nav">
+    <div class="bn-item" onclick="navGo('home')"><div class="bn-icon">🏠</div><div class="bn-lbl">Home</div></div>
+    <div class="bn-item" onclick="navGo('wallet')"><div class="bn-icon">💰</div><div class="bn-lbl">Wallet</div></div>
+    <div class="bn-item active"><div class="bn-icon">👤</div><div class="bn-lbl">Profile</div></div>
+  </div>
+</div>
+
+<!-- ====== WALLET PAGE ====== -->
+<div class="page" id="wallet-page" style="display:none">
+  <div class="page-topbar">
+    <button class="page-back" onclick="navGo('home')">‹</button>
+    <div class="page-title">My Wallet</div>
+    <div style="width:32px"></div>
+  </div>
+  <div class="page-scroll">
+    <div class="wal-hero">
+      <div class="wh-lbl">Total Balance</div>
+      <div class="wh-val" id="wHeroVal">₹0.00</div>
+      <div class="wh-sub">Deposit + Winnings + Bonus</div>
+    </div>
+    <div class="wal-3cards">
+      <div class="w3c w3dep">
+        <div class="w3c-top"><span>💵</span><span>Deposit</span></div>
+        <div class="w3c-val" id="w3Dep">₹0.00</div>
+        <button class="w3c-btn" onclick="openDepModal()">Add</button>
+      </div>
+      <div class="w3c w3win">
+        <div class="w3c-top"><span>🏆</span><span>Winnings</span></div>
+        <div class="w3c-val" id="w3Win">₹0.00</div>
+        <button class="w3c-btn" onclick="openWdModal()">Withdraw</button>
+      </div>
+      <div class="w3c w3bon">
+        <div class="w3c-top"><span>🎁</span><span>Bonus</span></div>
+        <div class="w3c-val" id="w3Bon">₹0.00</div>
+        <button class="w3c-btn" style="opacity:.5">Auto-used</button>
+      </div>
+    </div>
+    <div class="wal-action-row">
+      <button class="war-btn dep" onclick="openDepModal()">💳 Deposit</button>
+      <button class="war-btn wd" onclick="openWdModal()">🏦 Withdraw</button>
+    </div>
+    <div class="wal-sec-title">⚡ Quick Deposit</div>
+    <div class="quick-dep-grid">
+      <button class="qd-btn" onclick="quickDep(100)">₹100</button>
+      <button class="qd-btn" onclick="quickDep(200)">₹200</button>
+      <button class="qd-btn" onclick="quickDep(500)">₹500</button>
+      <button class="qd-btn" onclick="quickDep(1000)">₹1,000</button>
+      <button class="qd-btn" onclick="quickDep(2000)">₹2,000</button>
+      <button class="qd-btn" onclick="openDepModal()">Custom +</button>
+    </div>
+    <div class="wal-sec-title">📋 All Transactions</div>
+    <div class="wal-tx-wrap" id="walTxList"></div>
+    <div style="height:30px"></div>
+  </div>
+  <div class="bottom-nav">
+    <div class="bn-item" onclick="navGo('home')"><div class="bn-icon">🏠</div><div class="bn-lbl">Home</div></div>
+    <div class="bn-item active"><div class="bn-icon">💰</div><div class="bn-lbl">Wallet</div></div>
+    <div class="bn-item" onclick="navGo('profile')"><div class="bn-icon">👤</div><div class="bn-lbl">Profile</div></div>
+  </div>
+</div>
+
+<!-- ====== DEPOSIT MODAL ====== -->
+<div class="modal-bg" id="depModal">
+  <div class="modal-sheet">
+    <div class="ms-handle"></div>
+    <div class="ms-title">💳 Add Money</div>
+    <div class="ms-bal-row">Balance: <span id="depCurBal" style="color:#ffd600;font-weight:800">₹0</span></div>
+    <div class="ms-label">Select Amount</div>
+    <div class="ms-quick-grid">
+      <button class="mqb" onclick="setDepAmt(100)">₹100</button>
+      <button class="mqb" onclick="setDepAmt(200)">₹200</button>
+      <button class="mqb" onclick="setDepAmt(500)">₹500</button>
+      <button class="mqb" onclick="setDepAmt(1000)">₹1,000</button>
+      <button class="mqb" onclick="setDepAmt(2000)">₹2,000</button>
+      <button class="mqb" onclick="setDepAmt(5000)">₹5,000</button>
+    </div>
+    <div class="ms-label">Custom Amount</div>
+    <div class="ms-inp-row"><span class="ms-rupee">₹</span><input class="ms-inp" type="number" id="depAmtInp" placeholder="Min ₹100" oninput="updDepPrev()"></div>
+    <div class="ms-label">Payment Method</div>
+    <div class="ms-methods">
+      <div class="ms-mth on" id="pm-upi" onclick="selPM('upi')"><span>📱</span> UPI</div>
+      <div class="ms-mth" id="pm-card" onclick="selPM('card')"><span>💳</span> Card</div>
+      <div class="ms-mth" id="pm-nb" onclick="selPM('nb')"><span>🏦</span> Net Banking</div>
+    </div>
+    <div id="dep-upi-sec">
+      <div class="ms-label">UPI ID</div>
+      <div class="ms-inp-row"><span class="ms-rupee">📱</span><input class="ms-inp" id="depUpiId" placeholder="name@paytm / name@gpay"></div>
+    </div>
+    <div id="dep-card-sec" style="display:none">
+      <div class="ms-label">Card Number</div>
+      <input class="ms-inp-full" id="cardNum" placeholder="XXXX XXXX XXXX XXXX" maxlength="19" oninput="fmtCard(this)">
+      <div style="display:flex;gap:10px;margin-top:10px">
+        <div style="flex:1"><div class="ms-label">Expiry</div><input class="ms-inp-full" placeholder="MM/YY" maxlength="5"></div>
+        <div style="flex:1"><div class="ms-label">CVV</div><input class="ms-inp-full" type="password" placeholder="•••" maxlength="3"></div>
+      </div>
+    </div>
+    <div id="dep-nb-sec" style="display:none">
+      <div class="ms-label">Select Bank</div>
+      <select class="ms-select">
+        <option>State Bank of India</option><option>HDFC Bank</option><option>ICICI Bank</option>
+        <option>Axis Bank</option><option>Punjab National Bank</option><option>Kotak Mahindra Bank</option>
+      </select>
+    </div>
+    <div class="ms-preview"><span>You Pay</span><span id="depPrevAmt" style="color:#ffd600;font-weight:900">₹0</span></div>
+    <button class="ms-main-btn dep-btn" onclick="doDeposit()">✅ Pay & Deposit</button>
+    <button class="ms-cancel" onclick="closeModals()">Cancel</button>
+  </div>
+</div>
+
+<!-- ====== WITHDRAW MODAL ====== -->
+<div class="modal-bg" id="wdModal">
+  <div class="modal-sheet">
+    <div class="ms-handle"></div>
+    <div class="ms-title">🏦 Withdraw Money</div>
+    <div class="ms-bal-row">Available Winnings: <span id="wdAvail" style="color:#69f0ae;font-weight:800">₹0</span></div>
+    <div class="ms-label">Amount to Withdraw</div>
+    <div class="ms-quick-grid">
+      <button class="mqb" onclick="setWdAmt(100)">₹100</button>
+      <button class="mqb" onclick="setWdAmt(200)">₹200</button>
+      <button class="mqb" onclick="setWdAmt(500)">₹500</button>
+      <button class="mqb" onclick="setWdAmt(1000)">₹1,000</button>
+      <button class="mqb" onclick="setWdAmt(2000)">₹2,000</button>
+      <button class="mqb" style="background:rgba(105,240,174,.15);color:#69f0ae;border-color:#69f0ae44" onclick="setWdAll()">All</button>
+    </div>
+    <div class="ms-inp-row"><span class="ms-rupee">₹</span><input class="ms-inp" type="number" id="wdAmtInp" placeholder="Min ₹100" oninput="updWdPrev()"></div>
+    <div class="ms-label">Withdrawal Method</div>
+    <div class="ms-methods">
+      <div class="ms-mth on" id="wm-upi" onclick="selWM('upi')"><span>📱</span> UPI</div>
+      <div class="ms-mth" id="wm-bank" onclick="selWM('bank')"><span>🏦</span> Bank Transfer</div>
+    </div>
+    <div id="wd-upi-sec">
+      <div class="ms-label">UPI ID</div>
+      <div class="ms-inp-row"><span class="ms-rupee">📱</span><input class="ms-inp" id="wdUpiId" placeholder="name@paytm / name@gpay"></div>
+    </div>
+    <div id="wd-bank-sec" style="display:none">
+      <div class="ms-label">Account Number</div>
+      <input class="ms-inp-full" id="wdAccNum" placeholder="Bank account number" style="margin-bottom:10px">
+      <div class="ms-label">IFSC Code</div>
+      <input class="ms-inp-full" id="wdIfsc" placeholder="e.g. SBIN0001234">
+    </div>
+    <div class="ms-note">⏱ Processed within 24 hrs. Min withdrawal ₹100.</div>
+    <div class="ms-preview wd-prev"><span>You Receive</span><span id="wdPrevAmt" style="color:#69f0ae;font-weight:900">₹0</span></div>
+    <button class="ms-main-btn wd-btn" onclick="doWithdrawNew()">🏦 Withdraw Now</button>
+    <button class="ms-cancel" onclick="closeModals()">Cancel</button>
+  </div>
+</div>
+
+<!-- ====== BIND MODAL ====== -->
+<div class="modal-bg" id="bindModal">
+  <div class="modal-sheet">
+    <div class="ms-handle"></div>
+    <div class="ms-title">🔗 Bind Bank / UPI</div>
+    <div class="ms-label">UPI ID</div>
+    <div class="ms-inp-row"><span class="ms-rupee">📱</span><input class="ms-inp" id="bindUpi" placeholder="name@paytm / name@gpay"></div>
+    <div class="ms-label" style="margin-top:14px">Account Number</div>
+    <input class="ms-inp-full" id="bindAcc" placeholder="Bank account number">
+    <div class="ms-label" style="margin-top:10px">IFSC Code</div>
+    <input class="ms-inp-full" id="bindIfsc" placeholder="e.g. SBIN0001234">
+    <div class="ms-label" style="margin-top:10px">Account Holder Name</div>
+    <input class="ms-inp-full" id="bindName" placeholder="As per bank records">
+    <button class="ms-main-btn dep-btn" style="margin-top:20px" onclick="saveBind()">✅ Save & Bind</button>
+    <button class="ms-cancel" onclick="closeModals()">Cancel</button>
+  </div>
+</div>
+
+<script>
+// ===================== RAZORPAY / API CONFIG =====================
+// Frontend Razorpay key (Key ID). Use your TEST key in development and LIVE key in production.
+const RAZORPAY_KEY_ID = 'w1sfCIfuuNjKofQr9oCoRbNn';
+
+// Backend API base (Node/Express server). For local dev, this is localhost:3000.
+// On Vercel use same origin; locally use localhost:3000
+const API_BASE_URL = (typeof window !== 'undefined' && window.location && window.location.origin)
+  ? window.location.origin
+  : 'http://localhost:3000';
+
+// Backend endpoint that creates Razorpay order (POST body: { amount, currency }), returns { orderId: 'order_xxx' }
+const RAZORPAY_ORDER_API_URL = API_BASE_URL + '/api/create-order';
+
+// Withdrawal API endpoint (server just receives request; real payout logic must be on backend).
+const WITHDRAW_API_URL = API_BASE_URL + '/api/withdraw';
+
+// ===================== STATE =====================
+const MODES = {
+  '30sec':{dur:30,name:'WinGo 30sec'},
+  '1min':{dur:60,name:'WinGo 1 Min'},
+  '3min':{dur:180,name:'WinGo 3 Min'},
+  '5min':{dur:300,name:'WinGo 5 Min'},
+};
+
+// Number → color mapping (Tiranga style)
+const NUM_COLOR = {0:'Red',1:'Green',2:'Red',3:'Green',4:'Red',5:'VioletRed',6:'Red',7:'Green',8:'Red',9:'VioletGreen'};
+const NUM_BG = {
+  0:'linear-gradient(145deg,#f44336,#b71c1c)',
+  1:'linear-gradient(145deg,#4caf50,#1b5e20)',
+  2:'linear-gradient(145deg,#f44336,#b71c1c)',
+  3:'linear-gradient(145deg,#4caf50,#1b5e20)',
+  4:'linear-gradient(145deg,#f44336,#b71c1c)',
+  5:'linear-gradient(145deg,#9c27b0,#4a148c)',
+  6:'linear-gradient(145deg,#f44336,#b71c1c)',
+  7:'linear-gradient(145deg,#4caf50,#1b5e20)',
+  8:'linear-gradient(145deg,#f44336,#b71c1c)',
+  9:'linear-gradient(145deg,#4caf50,#1b5e20)',
+};
+// Weighted random results
+const COLOR_WHEEL = ['Green','Green','Green','Red','Red','Red','Violet'];
+const NUM_WHEEL = [0,1,2,3,4,5,6,7,8,9];
+
+const COLOR_HEX = {Green:'#43a047',Red:'#e53935',Violet:'#8e24aa',VioletRed:'#9c27b0',VioletGreen:'#7b1fa2'};
+const COLOR_MULT = {Green:2,Red:2,Violet:4.5};
+const NUM_MULT = 9;
+
+let S = {
+  user:null, users:JSON.parse(localStorage.getItem('tg_users')||'{}'),
+  mode:'30sec', timeLeft:30, timerInt:null,
+  period:1,
+  selColor:null, selNum:null,
+  betMult:1, betAmt:10, betPlaced:false,
+  currentBet:null,
+  history:[], gameHistory:[],
+  histView:'game',
+  locked:false,
+};
+
+// ===================== AUTH =====================
+function atab(t){
+  document.getElementById('atl').classList.toggle('on',t==='l');
+  document.getElementById('atr').classList.toggle('on',t==='r');
+  document.getElementById('afl').style.display=t==='l'?'':'none';
+  document.getElementById('afr').style.display=t==='r'?'':'none';
+}
+function doLogin(){
+  const u=gi('lU').value.trim(), p=gi('lP').value;
+  const e=gi('lE');
+  if(!u||!p){e.textContent='Fill all fields';return;}
+  const usr=S.users[u];
+  if(!usr||usr.pw!==btoa(p)){e.textContent='Invalid credentials';return;}
+  S.user=usr; e.textContent='';
+  ls('tg_sess',JSON.stringify({k:u}));
+  launchApp();
+}
+function doRegister(){
+  const n=gi('rN').value.trim(),m=gi('rM').value.trim(),p=gi('rP').value,a=parseInt(gi('rA').value);
+  const e=gi('rE');
+  if(!n||!m||!p||!a){e.textContent='Fill all fields';return;}
+  if(p.length<6){e.textContent='Password min 6 chars';return;}
+  if(a<18){e.textContent='Must be 18+';return;}
+  if(S.users[m]){e.textContent='Account exists';return;}
+  const usr={name:n,mobile:m,pw:btoa(p),age:a,
+    wallet:{dep:500,win:0,bonus:50},
+    tx:[{d:'Welcome Bonus',a:50,t:1,ts:Date.now()},{d:'Signup Deposit',a:500,t:1,ts:Date.now()-1000}]
+  };
+  S.users[m]=usr;ls('tg_users',JSON.stringify(S.users));
+  S.user=usr;e.textContent='';
+  ls('tg_sess',JSON.stringify({k:m}));
+  launchApp();
+}
+function demoLogin(){
+  const k='demo@wallter';
+  if(!S.users[k]){
+    S.users[k]={name:'Demo Player',mobile:k,pw:btoa('demo123'),age:25,
+      wallet:{dep:1000,win:500,bonus:100},
+      tx:[{d:'Win - Green',a:200,t:1,ts:Date.now()},{d:'Bet - Red',a:-100,t:-1,ts:Date.now()-5000},{d:'Deposit',a:1000,t:1,ts:Date.now()-100000}]
+    };
+    ls('tg_users',JSON.stringify(S.users));
+  }
+  S.user=S.users[k];ls('tg_sess',JSON.stringify({k}));launchApp();
+}
+function doLogout(){
+  clearInterval(S.timerInt);
+  S.user=null;localStorage.removeItem('tg_sess');
+  gi('main-app').style.display='none';
+  gi('auth-screen').style.display='flex';
+}
+
+// ===================== APP =====================
+function launchApp(){
+  gi('auth-screen').style.display='none';
+  gi('main-app').style.display='flex';
+  S.period=parseInt(Date.now()/1000)%10000000;
+  S.history=JSON.parse(localStorage.getItem('tg_hist_'+(S.user.mobile||S.user.email))||'[]');
+  S.gameHistory=JSON.parse(localStorage.getItem('tg_ghist')||'[]');
+  buildBalls();updateWal();updPot();
+  renderHistContent();renderStrip();
+  startRound();
+}
+
+function buildBalls(){
+  const g=gi('ballsGrid');g.innerHTML='';
+  for(let i=0;i<10;i++){
+    const d=document.createElement('div');
+    d.className='ball b'+i;d.id='ball'+i;
+    d.onclick=()=>pickNum(i);
+    d.innerHTML=`<div class="ball-inner" style="background:${NUM_BG[i]}">${i}</div>`;
+    g.appendChild(d);
+  }
+}
+
+function updateWal(){
+  const u=S.user;if(!u)return;
+  const t=u.wallet.dep+u.wallet.win+u.wallet.bonus;
+  gi('walAmt').textContent='₹'+t.toFixed(2);
+  if(gi('wHeroVal'))gi('wHeroVal').textContent='₹'+t.toFixed(2);
+}
+
+function setMode(m,el){
+  S.mode=m;
+  document.querySelectorAll('.m-tab').forEach(t=>t.classList.remove('active'));
+  el.classList.add('active');
+  gi('gpModeName').textContent=MODES[m].name;
+  clearInterval(S.timerInt);
+  resetBetUI();
+  startRound();
+}
+
+// ===================== ROUND =====================
+function startRound(){
+  S.timeLeft=MODES[S.mode].dur;
+  S.betPlaced=false;S.locked=false;S.currentBet=null;
+  S.selColor=null;S.selNum=null;
+  gi('periodIdTxt').textContent='20260221'+String(S.period).padStart(9,'0');
+  gi('placeBtn').disabled=false;gi('placeBtn').textContent='Place Bet';gi('placeBtn').style.background='';
+  resetColorBtns();resetBallSel();
+  gi('selTag').innerHTML='<span style="color:rgba(255,255,255,.4)">Select colour or number to place bet</span>';
+  updTimer();updPot();
+  clearInterval(S.timerInt);
+  S.timerInt=setInterval(tick,1000);
+}
+
+function tick(){
+  S.timeLeft--;updTimer();
+  const lockAt=Math.min(5,Math.floor(MODES[S.mode].dur*0.1));
+  if(S.timeLeft===lockAt&&!S.betPlaced){
+    S.locked=true;
+    gi('placeBtn').disabled=true;
+    gi('placeBtn').textContent='Bets Closed';
+    gi('placeBtn').style.background='linear-gradient(135deg,#333,#222)';
+    toast('⛔ Bets closed!','info');
+  }
+  if(S.timeLeft<=0){clearInterval(S.timerInt);resolveRound();}
+}
+
+function updTimer(){
+  const t=Math.max(0,S.timeLeft);
+  const m=Math.floor(t/60),s=t%60;
+  const d=[Math.floor(m/10),m%10,Math.floor(s/10),s%10];
+  ['t1','t2','t3','t4'].forEach((id,i)=>{
+    const el=gi(id);
+    if(el.textContent!=String(d[i])){el.textContent=d[i];el.classList.add('flash');setTimeout(()=>el.classList.remove('flash'),200);}
+  });
+  const pct=t/MODES[S.mode].dur;
+  const urgency=t<=5?'#ef5350':t<=10?'#ffd600':'#29b6f6';
+  ['t1','t2','t3','t4'].forEach(id=>gi(id).style.borderColor=urgency+'44');
+}
+
+function resolveRound(){
+  // Pick result
+  const rColor=COLOR_WHEEL[Math.floor(Math.random()*COLOR_WHEEL.length)];
+  const rNum=NUM_WHEEL[Math.floor(Math.random()*NUM_WHEEL.length)];
+
+  // Add to game history
+  S.gameHistory.unshift({period:S.period,color:rColor,num:rNum});
+  if(S.gameHistory.length>50)S.gameHistory.pop();
+  ls('tg_ghist',JSON.stringify(S.gameHistory));
+
+  // Animate strip
+  renderStrip();
+
+  // Evaluate
+  let won=false,pnl=0;
+  if(S.currentBet){
+    const bet=S.currentBet;
+    if(bet.type==='color'){
+      if(bet.val===rColor||(bet.val==='Violet'&&(rColor==='Violet'||rNum===5||rNum===0))){
+        won=true;pnl=Math.round(bet.amt*COLOR_MULT[rColor==='Violet'?'Violet':rColor]);
+      } else pnl=-bet.amt;
+    } else {
+      if(bet.val===rNum){ won=true;pnl=Math.round(bet.amt*NUM_MULT); }
+      else pnl=-bet.amt;
+    }
+    if(won){S.user.wallet.win+=pnl;S.user.tx.unshift({d:`Win - ${rColor} (${rNum})`,a:pnl,t:1});}
+    else {S.user.tx.unshift({d:`Loss - ${rColor} (${rNum})`,a:pnl,t:-1});}
+
+    S.history.unshift({period:S.period,color:rColor,num:rNum,
+      bet:S.currentBet.val,betType:S.currentBet.type,amt:S.currentBet.amt,pnl,won});
+    if(S.history.length>30)S.history.pop();
+    ls('tg_hist_'+(S.user.mobile||S.user.email),JSON.stringify(S.history));
+    saveUser();
+  } else {
+    S.history.unshift({period:S.period,color:rColor,num:rNum,bet:null,pnl:0,won:false});
+    if(S.history.length>30)S.history.pop();
+    ls('tg_hist_'+(S.user.mobile||S.user.email),JSON.stringify(S.history));
+  }
+
+  updateWal();renderHistContent();
+  showResultOverlay(rColor,rNum,won,pnl);
+  if(won)confetti();
+  S.period++;
+}
+
+// ===================== BETTING =====================
+function pickColor(c){
+  if(S.betPlaced||S.locked)return;
+  S.selColor=c;S.selNum=null;
+  resetColorBtns();resetBallSel();
+  document.getElementById('cb'+c[0]).classList.add('sel');
+  const hx=COLOR_HEX[c]||'#888';
+  gi('selTag').innerHTML=`<span>Selected:</span><span class="sel-item" style="background:${hx}22;color:${hx};border:1px solid ${hx}55">${c}</span>`;
+  updPot();
+}
+function pickNum(n){
+  if(S.betPlaced||S.locked)return;
+  S.selNum=n;S.selColor=null;
+  resetColorBtns();resetBallSel();
+  document.getElementById('ball'+n).classList.add('sel');
+  gi('selTag').innerHTML=`<span>Selected:</span><span class="sel-item" style="background:${NUM_BG[n].replace('linear-gradient(145deg,','').split(',')[0].replace(')','')+'22'};border:1px solid rgba(255,255,255,.2)">Number ${n}</span>`;
+  updPot();
+}
+
+function multBet(x,el){
+  S.betMult=x;
+  document.querySelectorAll('.bx').forEach(b=>b.classList.remove('active'));
+  el.classList.add('active');
+  updPot();
+}
+
+function updPot(){
+  const base=parseFloat(gi('betAmt').value)||10;
+  S.betAmt=base*S.betMult;
+  let mult=2,sel=S.selColor||S.selNum;
+  if(S.selColor)mult=COLOR_MULT[S.selColor]||2;
+  else if(S.selNum!==null)mult=NUM_MULT;
+  gi('potWin').textContent='₹'+(S.betAmt*mult).toFixed(2);
+}
+
+function placeBet(){
+  if(S.locked||S.betPlaced){toast('⛔ Bets are closed!','info');return;}
+  if(S.selColor===null&&S.selNum===null){toast('⚠️ Select colour or number first!','info');return;}
+  const amt=S.betAmt;
+  if(amt<10){toast('⚠️ Min bet is ₹10','info');return;}
+  const total=S.user.wallet.dep+S.user.wallet.win+S.user.wallet.bonus;
+  if(amt>total){toast('💰 Insufficient balance!','lose');return;}
+  // Deduct
+  if(S.user.wallet.dep>=amt)S.user.wallet.dep-=amt;
+  else if(S.user.wallet.win+S.user.wallet.dep>=amt){const r=amt-S.user.wallet.dep;S.user.wallet.dep=0;S.user.wallet.win-=r;}
+  else{S.user.wallet.bonus-=amt;}
+  S.user.tx.unshift({d:`Bet - ${S.selColor||'#'+S.selNum}`,a:-amt,t:-1});
+  saveUser();updateWal();
+  S.betPlaced=true;
+  S.currentBet={type:S.selColor?'color':'num',val:S.selColor!==null?S.selColor:S.selNum,amt};
+  gi('placeBtn').disabled=true;
+  gi('placeBtn').textContent='✅ Bet Placed!';
+  gi('placeBtn').style.background='linear-gradient(135deg,#1b5e20,#2e7d32)';
+  toast(`✅ ₹${amt} on ${S.selColor||'#'+S.selNum}`,'win');
+}
+
+// ===================== RESULT OVERLAY =====================
+function showResultOverlay(color,num,won,pnl){
+  const ov=gi('overlay');
+  const hx=COLOR_HEX[color]||'#888';
+  gi('ovBall').style.background=NUM_BG[num];
+  gi('ovBall').style.boxShadow=`0 0 40px ${hx}88`;
+  gi('ovBall').textContent=num;
+  gi('ovName').textContent=color+' · '+num;
+  gi('ovName').style.color=hx;
+  if(!S.currentBet){
+    gi('ovTag').textContent='No Bet';gi('ovTag').className='ov-win-tag nobet';
+    gi('ovAmt').textContent='';gi('ovAmt').className='ov-amt';
+  } else if(won){
+    gi('ovTag').textContent='🎉 YOU WIN!';gi('ovTag').className='ov-win-tag win';
+    gi('ovAmt').textContent='+₹'+pnl;gi('ovAmt').className='ov-amt win';
+  } else {
+    gi('ovTag').textContent='😔 BETTER LUCK';gi('ovTag').className='ov-win-tag lose';
+    gi('ovAmt').textContent='-₹'+Math.abs(pnl);gi('ovAmt').className='ov-amt lose';
+  }
+  ov.classList.add('show');
+}
+function closeOverlay(){gi('overlay').classList.remove('show');startRound();}
+
+// ===================== STRIP =====================
+function renderStrip(){
+  const w=gi('gpStrip');w.innerHTML='';
+  S.gameHistory.slice(0,8).forEach(h=>{
+    const s=document.createElement('div');
+    s.className='mini-ball';
+    s.style.background=NUM_BG[h.num];
+    s.textContent=h.num;
+    w.appendChild(s);
+  });
+}
+
+// ===================== HISTORY =====================
+function histTab(t,el){
+  S.histView=t;
+  document.querySelectorAll('.ht').forEach(e=>e.classList.remove('on'));
+  el.classList.add('on');
+  renderHistContent();
+}
+function renderHistContent(){
+  const w=gi('histContent');
+  if(S.histView==='game'){
+    if(!S.gameHistory.length){w.innerHTML='<div class="no-hist">No rounds yet</div>';return;}
+    w.innerHTML=`<div class="hist-head"><div>Period</div><div style="text-align:center">Result</div><div style="text-align:center">Number</div><div style="text-align:right">Color</div></div>`+
+    S.gameHistory.slice(0,15).map(h=>{
+      const hx=COLOR_HEX[h.color]||'#888';
+      return `<div class="hist-row">
+        <div class="h-period">${String(h.period).slice(-6)}</div>
+        <div style="text-align:center"><div class="h-result-dot" style="background:${NUM_BG[h.num]}">${h.num}</div></div>
+        <div class="h-bet" style="color:rgba(255,255,255,.6)">${h.num}</div>
+        <div style="text-align:right;font-size:.78rem;font-weight:700;color:${hx}">${h.color}</div>
+      </div>`;
+    }).join('');
+  } else {
+    const myH=S.history.filter(h=>h.bet!==null);
+    if(!myH.length){w.innerHTML='<div class="no-hist">No bets placed yet</div>';return;}
+    w.innerHTML=`<div class="hist-head"><div>Period</div><div style="text-align:center">Result</div><div style="text-align:center">Bet</div><div style="text-align:right">P&L</div></div>`+
+    myH.slice(0,15).map(h=>{
+      const hx=COLOR_HEX[h.color]||'#888';
+      return `<div class="hist-row">
+        <div class="h-period">${String(h.period).slice(-6)}</div>
+        <div style="text-align:center"><div class="h-result-dot" style="background:${NUM_BG[h.num]}">${h.num}</div></div>
+        <div class="h-bet" style="color:rgba(255,255,255,.6);font-size:.75rem">${h.bet}</div>
+        <div class="h-pnl ${h.won?'w':'l'}">${h.won?'+':''} ₹${Math.abs(h.pnl)}</div>
+      </div>`;
+    }).join('');
+  }
+}
+
+// ===================== WALLET MODAL =====================
+function openWallet(){ navGo('wallet'); }
+function addFunds(){ openDepModal(); }
+function doWithdraw(){ openWdModal(); }
+
+// ===================== CONFETTI =====================
+function confetti(){
+  const colors=['#43a047','#ffd600','#29b6f6','#e53935','#fff'];
+  for(let i=0;i<20;i++){
+    const c=document.createElement('div');
+    c.className='conf';
+    c.style.cssText=`width:${Math.random()*8+4}px;height:${Math.random()*8+4}px;background:${colors[Math.floor(Math.random()*colors.length)]};left:${Math.random()*100}%;top:40%;animation-delay:${Math.random()*.5}s;animation-duration:${Math.random()*.5+1}s;border-radius:${Math.random()>0.5?'50%':'2px'};`;
+    document.body.appendChild(c);
+    setTimeout(()=>c.remove(),2000);
+  }
+}
+
+// ===================== UTILS =====================
+function resetColorBtns(){['G','V','R'].forEach(c=>{const el=gi('cb'+c);if(el)el.classList.remove('sel');});}
+function resetBallSel(){for(let i=0;i<10;i++){const b=gi('ball'+i);if(b)b.classList.remove('sel');}}
+function gi(id){return document.getElementById(id);}
+function ls(k,v){localStorage.setItem(k,v);}
+function saveUser(){S.users[S.user.mobile||S.user.email]=S.user;ls('tg_users',JSON.stringify(S.users));}
+function toast(msg,type){
+  const t=gi('toast');t.textContent=msg;t.className='toast show '+type;
+  clearTimeout(t._t);t._t=setTimeout(()=>t.className='toast',3000);
+}
+
+// ===================== BOOT =====================
+document.addEventListener('DOMContentLoaded',()=>{
+  const s=localStorage.getItem('tg_sess');
+  if(s){const {k}=JSON.parse(s);if(S.users[k]){S.user=S.users[k];launchApp();}}
+});
+
+// ===================== NAVIGATION =====================
+let currentPage = 'home';
+function navGo(page) {
+  currentPage = page;
+  const mainApp = gi('main-app');
+  const profPage = gi('profile-page');
+  const walPage = gi('wallet-page');
+  
+  mainApp.style.display = 'none';
+  profPage.style.display = 'none';
+  walPage.style.display = 'none';
+
+  if (page === 'home') {
+    mainApp.style.display = 'flex';
+    updateWal();
+  } else if (page === 'profile') {
+    profPage.style.display = 'flex';
+    profPage.style.flexDirection = 'column';
+    renderProfile();
+  } else if (page === 'wallet') {
+    walPage.style.display = 'flex';
+    walPage.style.flexDirection = 'column';
+    renderWalletPage();
+  }
+}
+
+function renderProfile() {
+  const u = S.user; if (!u) return;
+  const total = u.wallet.dep + u.wallet.win + u.wallet.bonus;
+  gi('profAvatar').textContent = u.name[0].toUpperCase();
+  gi('profName').textContent = u.name;
+  gi('profMobile').textContent = u.mobile || u.email || '';
+  gi('pBalDep').textContent = '₹' + (u.wallet.dep || 0).toFixed(2);
+  gi('pBalWin').textContent = '₹' + (u.wallet.win || 0).toFixed(2);
+  gi('pBalBon').textContent = '₹' + (u.wallet.bonus || 0).toFixed(2);
+  gi('pTotalBal').textContent = '₹' + total.toFixed(2);
+
+  // Stats
+  const bets = S.history.filter(h => h.bet !== null);
+  const wins = bets.filter(h => h.won).length;
+  const losses = bets.length - wins;
+  const wr = bets.length ? Math.round((wins / bets.length) * 100) : 0;
+  gi('pTotalBets').textContent = bets.length;
+  gi('pTotalWins').textContent = wins;
+  gi('pTotalLoss').textContent = losses;
+  gi('pWinRate').textContent = wr + '%';
+
+  // TX list
+  const txWrap = gi('profTxList');
+  const txs = u.tx || [];
+  if (!txs.length) {
+    txWrap.innerHTML = '<div style="padding:16px;text-align:center;color:rgba(255,255,255,.3);font-size:.85rem">No transactions yet</div>';
+  } else {
+    txWrap.innerHTML = txs.slice(0, 10).map(t => {
+      const pos = t.t === 1 || t.a > 0;
+      const d = new Date(t.ts || Date.now());
+      const dateStr = d.getDate() + '/' + (d.getMonth()+1) + ' ' + d.getHours() + ':' + String(d.getMinutes()).padStart(2,'0');
+      return `<div class="tx-row-item">
+        <div class="tri-ico ${pos?'pos':'neg'}">${pos?'💰':'💸'}</div>
+        <div class="tri-info">
+          <div class="tri-desc">${t.d}</div>
+          <div class="tri-date">${dateStr}</div>
+        </div>
+        <div class="tri-amt ${pos?'pos':'neg'}">${pos?'+':''} ₹${Math.abs(t.a)}</div>
+      </div>`;
+    }).join('');
+  }
+}
+
+function renderWalletPage() {
+  const u = S.user; if (!u) return;
+  const total = u.wallet.dep + u.wallet.win + u.wallet.bonus;
+  gi('wHeroVal').textContent = '₹' + total.toFixed(2);
+  gi('w3Dep').textContent = '₹' + (u.wallet.dep || 0).toFixed(2);
+  gi('w3Win').textContent = '₹' + (u.wallet.win || 0).toFixed(2);
+  gi('w3Bon').textContent = '₹' + (u.wallet.bonus || 0).toFixed(2);
+
+  // TX list full
+  const txWrap = gi('walTxList');
+  const txs = u.tx || [];
+  if (!txs.length) {
+    txWrap.innerHTML = '<div style="padding:16px;text-align:center;color:rgba(255,255,255,.3);font-size:.85rem">No transactions yet</div>';
+  } else {
+    txWrap.innerHTML = txs.slice(0, 20).map(t => {
+      const pos = t.t === 1 || t.a > 0;
+      const d = new Date(t.ts || Date.now());
+      const dateStr = d.getDate() + '/' + (d.getMonth()+1) + '/' + d.getFullYear() + ' ' + d.getHours() + ':' + String(d.getMinutes()).padStart(2,'0');
+      return `<div class="tx-row-item">
+        <div class="tri-ico ${pos?'pos':'neg'}">${pos?'💰':'💸'}</div>
+        <div class="tri-info">
+          <div class="tri-desc">${t.d}</div>
+          <div class="tri-date">${dateStr}</div>
+        </div>
+        <div class="tri-amt ${pos?'pos':'neg'}">${pos?'+':''} ₹${Math.abs(t.a)}</div>
+      </div>`;
+    }).join('');
+  }
+}
+
+// ===================== DEPOSIT =====================
+let selPayMethod = 'upi';
+let selWdMethod = 'upi';
+
+function openDepModal() {
+  const u = S.user;
+  const total = u.wallet.dep + u.wallet.win + u.wallet.bonus;
+  gi('depCurBal').textContent = '₹' + total.toFixed(2);
+  gi('depAmtInp').value = '';
+  gi('depPrevAmt').textContent = '₹0';
+  gi('depUpiId').value = '';
+  selPM('upi');
+  gi('depModal').classList.add('open');
+}
+
+function selPM(m) {
+  selPayMethod = m;
+  ['upi','card','nb'].forEach(x => gi('pm-'+x).classList.toggle('on', x===m));
+  gi('dep-upi-sec').style.display = m==='upi' ? '' : 'none';
+  gi('dep-card-sec').style.display = m==='card' ? '' : 'none';
+  gi('dep-nb-sec').style.display = m==='nb' ? '' : 'none';
+}
+
+function setDepAmt(a) {
+  gi('depAmtInp').value = a;
+  gi('depPrevAmt').textContent = '₹' + a;
+  document.querySelectorAll('.mqb').forEach(b => b.classList.remove('on'));
+}
+
+function updDepPrev() {
+  const a = parseFloat(gi('depAmtInp').value) || 0;
+  gi('depPrevAmt').textContent = '₹' + a;
+}
+
+function doDeposit() {
+  const amt = parseFloat(gi('depAmtInp').value) || 0;
+  if (amt < 100) { toast('⚠️ Minimum deposit is ₹100', 'info'); return; }
+  if (amt > 100000) { toast('⚠️ Maximum deposit is ₹1,00,000', 'info'); return; }
+
+  const btn = document.querySelector('.dep-btn');
+  const amountPaise = Math.round(amt * 100);
+
+  function creditWalletAndClose() {
+    S.user.wallet.dep += amt;
+    S.user.tx.unshift({ d: 'Deposit via Razorpay', a: amt, t: 1, ts: Date.now() });
+    saveUser(); updateWal();
+    closeModals();
+    toast('✅ ₹' + amt + ' deposited successfully!', 'win');
+    if (currentPage === 'profile') renderProfile();
+    if (currentPage === 'wallet') renderWalletPage();
+    btn.textContent = '✅ Pay & Deposit';
+    btn.disabled = false;
+  }
+
+  function openRazorpayCheckout(orderId) {
+    if (typeof Razorpay === 'undefined') {
+      toast('⚠️ Razorpay failed to load. Using demo.', 'info');
+      doDepositDemo();
+      return;
+    }
+    const options = {
+      key: RAZORPAY_KEY_ID,
+      amount: amountPaise,
+      currency: 'INR',
+      name: 'WALLTER — WinGo',
+      description: 'Add Money to Wallet',
+      order_id: orderId,
+      handler: function (response) {
+        creditWalletAndClose();
+      },
+      prefill: {
+        contact: '',
+        email: ''
+      },
+      theme: { color: '#29b6f6' }
+    };
+    const rzp = new Razorpay(options);
+    rzp.on('payment.failed', function () {
+      btn.textContent = '✅ Pay & Deposit';
+      btn.disabled = false;
+      toast('❌ Payment failed. Please try again.', 'info');
+    });
+    rzp.open();
+  }
+
+  function doDepositDemo() {
+    btn.textContent = '⏳ Processing...';
+    btn.disabled = true;
+    setTimeout(() => {
+      S.user.wallet.dep += amt;
+      S.user.tx.unshift({ d: 'Deposit via ' + (selPayMethod==='upi'?'UPI':selPayMethod==='card'?'Card':'Net Banking'), a: amt, t: 1, ts: Date.now() });
+      saveUser(); updateWal();
+      closeModals();
+      toast('✅ ₹' + amt + ' deposited successfully!', 'win');
+      if (currentPage === 'profile') renderProfile();
+      if (currentPage === 'wallet') renderWalletPage();
+      btn.textContent = '✅ Pay & Deposit';
+      btn.disabled = false;
+    }, 1500);
+  }
+
+  if (RAZORPAY_ORDER_API_URL) {
+    btn.textContent = '⏳ Opening...';
+    btn.disabled = true;
+    fetch(RAZORPAY_ORDER_API_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ amount: amountPaise, currency: 'INR' })
+    })
+      .then(r => r.json())
+      .then(data => {
+        if (data.orderId) openRazorpayCheckout(data.orderId);
+        else { toast('⚠️ Invalid order response. Using demo.', 'info'); doDepositDemo(); }
+      })
+      .catch(() => {
+        toast('⚠️ Could not create order. Using demo.', 'info');
+        doDepositDemo();
+      });
+  } else {
+    // No order API: open Razorpay in test mode by creating order client-side is not allowed.
+    // So we use demo flow. For real Razorpay: set RAZORPAY_ORDER_API_URL to your backend.
+    doDepositDemo();
+  }
+}
+
+function quickDep(amt) {
+  S.user.wallet.dep += amt;
+  S.user.tx.unshift({ d: 'Quick Deposit', a: amt, t: 1, ts: Date.now() });
+  saveUser(); updateWal();
+  toast('✅ ₹' + amt + ' added!', 'win');
+  renderWalletPage();
+}
+
+function fmtCard(inp) {
+  let v = inp.value.replace(/\D/g, '').substring(0, 16);
+  inp.value = v.replace(/(.{4})/g, '$1 ').trim();
+}
+
+// ===================== WITHDRAW =====================
+function openWdModal() {
+  const u = S.user;
+  gi('wdAvail').textContent = '₹' + (u.wallet.win || 0).toFixed(2);
+  gi('wdAmtInp').value = '';
+  gi('wdPrevAmt').textContent = '₹0';
+  gi('wdUpiId').value = '';
+  selWM('upi');
+  gi('wdModal').classList.add('open');
+}
+
+function selWM(m) {
+  selWdMethod = m;
+  ['upi','bank'].forEach(x => gi('wm-'+x).classList.toggle('on', x===m));
+  gi('wd-upi-sec').style.display = m==='upi' ? '' : 'none';
+  gi('wd-bank-sec').style.display = m==='bank' ? '' : 'none';
+}
+
+function setWdAmt(a) {
+  gi('wdAmtInp').value = a;
+  gi('wdPrevAmt').textContent = '₹' + a;
+}
+
+function setWdAll() {
+  const amt = S.user.wallet.win || 0;
+  gi('wdAmtInp').value = amt;
+  gi('wdPrevAmt').textContent = '₹' + amt;
+}
+
+function updWdPrev() {
+  const a = parseFloat(gi('wdAmtInp').value) || 0;
+  gi('wdPrevAmt').textContent = '₹' + a;
+}
+
+function doWithdrawNew() {
+  const amt = parseFloat(gi('wdAmtInp').value) || 0;
+  const avail = S.user.wallet.win || 0;
+  if (amt < 100) { toast('⚠️ Minimum withdrawal is ₹100', 'info'); return; }
+  if (amt > avail) { toast('⚠️ Insufficient winnings balance!', 'info'); return; }
+
+  const btn = document.querySelector('.wd-btn');
+  btn.textContent = '⏳ Processing...';
+  btn.disabled = true;
+
+  const payload = {
+    amount: Math.round(amt),
+    method: selWdMethod,
+    upiId: selWdMethod === 'upi' ? (gi('wdUpiId').value || '') : '',
+    bankAccount: selWdMethod === 'bank' ? (gi('wdAccNum').value || '') : '',
+    ifsc: selWdMethod === 'bank' ? (gi('wdIfsc').value || '') : '',
+    // In a real app, send an authenticated user ID / token instead of relying on client state.
+    userId: S.user ? S.user.mobile : undefined
+  };
+
+  fetch(WITHDRAW_API_URL, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload)
+  })
+    .then(r => r.json())
+    .then(() => {
+      // Locally decrease winnings to reflect the withdrawal request.
+      S.user.wallet.win -= amt;
+      S.user.tx.unshift({ d: 'Withdrawal via ' + (selWdMethod==='upi'?'UPI':'Bank Transfer'), a: -amt, t: -1, ts: Date.now() });
+      saveUser(); updateWal();
+      closeModals();
+      toast('✅ ₹' + amt + ' withdrawal initiated! 24hr processing.', 'win');
+      if (currentPage === 'profile') renderProfile();
+      if (currentPage === 'wallet') renderWalletPage();
+      btn.textContent = '🏦 Withdraw Now';
+      btn.disabled = false;
+    })
+    .catch(() => {
+      btn.textContent = '🏦 Withdraw Now';
+      btn.disabled = false;
+      toast('❌ Unable to send withdrawal request. Please try again.', 'info');
+    });
+}
+
+// ===================== BIND =====================
+function openBindModal() { gi('bindModal').classList.add('open'); }
+function saveBind() {
+  toast('✅ Bank/UPI details saved!', 'win');
+  closeModals();
+}
+function closeModals() {
+  ['depModal','wdModal','bindModal'].forEach(id => gi(id).classList.remove('open'));
+}
+function showNotif() { toast('🔔 Notifications: all on', 'info'); }
+
+// Close modal on backdrop click
+['depModal','wdModal','bindModal'].forEach(id => {
+  document.getElementById(id).addEventListener('click', function(e) {
+    if (e.target === this) closeModals();
+  });
+});
+
+</script>
